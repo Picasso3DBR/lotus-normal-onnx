@@ -8,9 +8,11 @@ The graph contains the whole one-step pipeline (VAE encoder → UNet → VAE dec
 
 Download from the [Releases](../../releases) page:
 
-| File | Precision | Size | SHA-256 |
-|---|---|---|---|
-| `lotus_normal_d_v1_1_fp16.onnx` | fp16 weights, fp32 input/output | 1.9 GB | `5d65ce8066402d22470b507021477f41770106815abfd1c9cc8e3e0ab4c19bb5` |
+| File | Precision | Size |
+|---|---|---|
+| `lotus_normal_d_v1_1_fp16.onnx` | fp16 weights, fp32 input/output | 1.9 GB |
+
+The file is built by the workflow in `.github/workflows/build.yml` (script in `tools/export.py`); the SHA-256 is in the release notes.
 
 ## Usage
 
