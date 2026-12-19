@@ -34,18 +34,15 @@ class Lotus(torch.nn.Module):
         return s.vae.decode(p / sf, return_dict=False)[0].clamp(-1, 1)
 
 
-class Half(torch.nn.Module):
-    def __init__(s, m):
-        super().__init__()
-        s.m = m
-
-    def forward(s, image):
-        return s.m(image.half()).float()
-
-
-mod = Half(Lotus().eval().half()).eval()
-x = torch.rand(1, 3, 256, 320)
+mod = Lotus().eval()
+x = torch.rand(1, 3, 128, 128)  # trace input; H/W stay dynamic
+# Trace in fp32 (fast on any CPU), then convert the weights to fp16 with fp32 input/output.
 torch.onnx.export(mod, (x,), "tmp/model.onnx", input_names=["image"], output_names=["normal"], opset_version=17,
                   dynamic_axes={"image": {2: "h", 3: "w"}, "normal": {2: "h", 3: "w"}}, dynamo=False, external_data=True)
-onnx.save(onnx.load("tmp/model.onnx"), OUT)
+del mod, unet, vae
+from onnx import shape_inference
+from onnxruntime.transformers.float16 import convert_float_to_float16
+shape_inference.infer_shapes_path("tmp/model.onnx", "tmp/inferred.onnx")
+m16 = convert_float_to_float16(onnx.load("tmp/inferred.onnx"), keep_io_types=True, disable_shape_infer=True)
+onnx.save(m16, OUT)
 print("exported", OUT)
